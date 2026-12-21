@@ -31,14 +31,14 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "groq-sdk": "^1.1.2",
-    "mammoth": "^1.8.0",
-    "next": "^15.5.15",
-    "nodemailer": "^8.0.7",
+    "mammoth": "^1.13.1",
+    "next": "^15.5.31",
+    "nodemailer": "^8.0.11",
     "pdf-parse": "^1.1.1",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "resend": "^6.12.3",
-    "sanitize-html": "^2.17.3",
+    "sanitize-html": "^2.19.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
