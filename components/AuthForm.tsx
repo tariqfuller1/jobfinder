@@ -48,7 +48,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ displayName, email, password, turnstileToken, _hp: honeypot }),
+        body: JSON.stringify({ displayName, email, password, turnstileToken: turnstileToken ?? undefined, _hp: honeypot }),
       });
       const data = await response.json();
       if (!response.ok) {

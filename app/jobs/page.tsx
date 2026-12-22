@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Pagination } from "@/components/Pagination";
 import { JobFilters } from "@/components/JobFilters";
 import { JobCard } from "@/components/JobCard";
@@ -9,6 +10,12 @@ import { listJobs } from "@/lib/jobs";
 import { getProfileForUserOrDefault } from "@/lib/profile";
 import { getTrackedJobStatuses } from "@/lib/tracker";
 import { getAutoApplyStatuses } from "@/lib/auto-apply/service";
+
+export const metadata: Metadata = {
+  title: "Live Game and Software Jobs",
+  description: "Search live game and software job postings pulled from company job boards and public feeds.",
+  alternates: { canonical: "/jobs" },
+};
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;

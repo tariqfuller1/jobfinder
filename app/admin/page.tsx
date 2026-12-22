@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AdminSupportMessages } from "@/components/AdminSupportMessages";
+import { PromoQueue } from "@/components/PromoQueue";
 import { ADMIN_EMAIL } from "@/lib/admin";
+import { promoLink } from "@/lib/promo/agent";
+import { PROMO_CODE } from "@/lib/promo/attribution";
+import { isXConfigured } from "@/lib/promo/x";
 
 async function getAdminStats() {
   const now = new Date();
@@ -57,6 +61,29 @@ async function getAdminStats() {
   };
 }
 
+async function getPromoData() {
+  const [drafts, posted, sources] = await Promise.all([
+    prisma.promoPost.findMany({ where: { status: "DRAFT" }, orderBy: { createdAt: "desc" } }),
+    prisma.promoPost.findMany({ where: { status: { in: ["POSTED", "POSTING"] } }, orderBy: { createdAt: "desc" }, take: 20 }),
+    prisma.user.groupBy({
+      by: ["signupSource"],
+      where: { signupSource: { not: null } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
+    }),
+  ]);
+  const withLink = (p: (typeof drafts)[number]) => ({ ...p, link: promoLink(p) });
+  return {
+    drafts: drafts.map(withLink),
+    posted: posted.map(withLink),
+    // Promo posts already show their own signups.
+    sources: sources
+      .filter((s) => !PROMO_CODE.test(s.signupSource!))
+      .slice(0, 10)
+      .map((s) => ({ source: s.signupSource!, signups: s._count.id })),
+  };
+}
+
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div className="card" style={{ padding: "18px 20px" }}>
@@ -76,7 +103,7 @@ export default async function AdminPage() {
   const user = await getCurrentUser();
   if (!user || user.email !== ADMIN_EMAIL) return notFound();
 
-  const stats = await getAdminStats();
+  const [stats, promo] = await Promise.all([getAdminStats(), getPromoData()]);
 
   return (
     <div className="stack page-stack-lg" style={{ padding: "28px 0 60px" }}>
@@ -84,6 +111,8 @@ export default async function AdminPage() {
         <div className="eyebrow">Admin</div>
         <h1 className="section-title">Site overview</h1>
       </div>
+
+      <PromoQueue {...promo} xConfigured={isXConfigured()} />
 
       {/* Users */}
       <section className="stack">

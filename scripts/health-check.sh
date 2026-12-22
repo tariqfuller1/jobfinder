@@ -5,7 +5,7 @@
 BASE="${1:-https://www.hyrdjobfinder.com}"
 BASE="${BASE%/}"
 MAX_SYNC_AGE_HOURS="${MAX_SYNC_AGE_HOURS:-6}"
-PAGES=(/ /login /register /jobs /companies /support)
+PAGES=(/ /login /register /jobs /companies /support /find /robots.txt /sitemap.xml)
 
 TMP="$(mktemp -d)" || exit 1
 # Work inside TMP with relative paths: Windows curl can't open /tmp/... paths.
