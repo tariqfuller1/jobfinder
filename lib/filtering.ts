@@ -10,7 +10,7 @@ export const TECH_JOB_TITLE_KEYWORDS: string[] = [
   "software engineer", "software developer", "software architect",
   "frontend engineer", "frontend developer", "front-end engineer", "front-end developer",
   "backend engineer", "backend developer", "back-end engineer", "back-end developer",
-  "full stack", "fullstack",
+  "full stack", "full-stack", "fullstack",
   "web developer", "web engineer",
   "application developer", "application engineer",
   "platform engineer",
