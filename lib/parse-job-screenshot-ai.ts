@@ -17,7 +17,7 @@ const EMPLOYMENT_VALUES = new Set(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERN
 const EXPERIENCE_VALUES = new Set(["INTERN", "ENTRY", "MID", "SENIOR", "LEAD", "UNKNOWN"]);
 
 // Groq's vision endpoint caps base64 image requests at 4 MB.
-const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+const VISION_MODEL = "qwen/qwen3.8-27b";
 
 export async function parseJobScreenshotWithAI(
   base64Image: string,
@@ -60,6 +60,8 @@ Respond NOW with only the JSON object starting with { and ending with }:`;
 
     const completion = await groq.chat.completions.create({
       model: VISION_MODEL,
+      // Keep thinking off so it does not use up max_tokens or end up in the reply.
+      reasoning_effort: "none",
       messages: [
         {
           role: "system",
