@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ApplyButton } from "@/components/ApplyButton";
 import { AutoApplyButton } from "@/components/AutoApplyButton";
 import { detectAtsTarget } from "@/lib/auto-apply/detect";
@@ -6,7 +7,10 @@ import { getAutoApplyStatuses } from "@/lib/auto-apply/service";
 import { JobDetailEditor } from "@/components/JobDetailEditor";
 import { SuggestedSearches } from "@/components/SuggestedSearches";
 import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { getJobById } from "@/lib/jobs";
+import { buildJobPosting, jsonLd } from "@/lib/seo/job-posting";
+import { isDirectSource } from "@/lib/seo/site";
 import { getProfileForUserOrDefault } from "@/lib/profile";
 import { suggestConnectionSearches } from "@/lib/recommendations";
 import { getRoleCategory } from "@/lib/classify";
@@ -44,6 +48,25 @@ function fmtSource(v: string) {
   return base.charAt(0).toUpperCase() + base.slice(1).replace(/-/g, " ");
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const job = await prisma.job.findUnique({
+    where: { id },
+    select: { title: true, company: true, location: true, isActive: true, source: true },
+  });
+  if (!job) return {};
+  const title = `${job.title} at ${job.company}`;
+  const description = `${title}${job.location ? ` — ${job.location}` : ""}. View the description and apply.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/jobs/${id}` },
+    openGraph: { title, description, url: `/jobs/${id}` },
+    // Closed jobs, manual entries and restricted feeds stay out of search results.
+    ...(job.isActive && isDirectSource(job.source) ? {} : { robots: { index: false } }),
+  };
+}
+
 export default async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await getCurrentUser();
@@ -66,6 +89,8 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
   const autoApplySupported = Boolean(await detectAtsTarget(job));
   const autoApply = user && autoApplySupported ? (await getAutoApplyStatuses(user.id, [job.id])).get(job.id) ?? null : null;
 
+  const posting = buildJobPosting(job, job.descriptionHtml ? sanitizeJobHtml(job.descriptionHtml) : job.descriptionText);
+
   const fitHigh = job.fitScore >= 60;
   const fitMid = job.fitScore >= 30;
   const fitColor = fitHigh ? "#4ade80" : fitMid ? "#fbbf24" : "#6b7280";
@@ -82,6 +107,7 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
 
   return (
     <div style={{ padding: "20px 0 52px" }}>
+      {posting && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(posting) }} />}
 
       {/* Back link */}
       <Link

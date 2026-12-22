@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
 import { MatchReasons } from "@/components/MatchReasons";
@@ -18,6 +19,8 @@ const getLandingData = unstable_cache(
   ["landing-data"],
   { revalidate: 300, tags: ["jobs"] },
 );
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function LandingPage() {
   const user = await getCurrentUser();
@@ -40,6 +43,7 @@ export default async function LandingPage() {
             <Link className="button" href="/register?next=/dashboard">Get started</Link>
             <Link className="button secondary" href="/login?next=/dashboard">Sign in</Link>
             <Link className="button secondary" href="/jobs">Browse jobs</Link>
+            <Link className="button secondary" href="/find">Jobs by category</Link>
           </div>
           <div className="feature-strip">
             <div className="feature-pill">Live job board</div>

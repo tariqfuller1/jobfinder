@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { createSession, hashPassword, setSessionCookie } from "@/lib/auth";
 import { createDefaultProfileInputForUser, saveUserProfileForUser } from "@/lib/profile";
 import { rateLimitWithRetry, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { PROMO_CODE, REFERRER_HOST, SOURCE_COOKIE } from "@/lib/promo/attribution";
 
 const registerSchema = z.object({
   displayName: z.string().trim().min(1, "Enter your name.").max(200, "Name must be 200 characters or fewer."),
@@ -44,13 +46,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "An account with that email already exists." }, { status: 400 });
     }
 
+    const rawSource = (await cookies()).get(SOURCE_COOKIE)?.value ?? "";
+    const signupSource = REFERRER_HOST.test(rawSource) ? rawSource : null;
+
     const user = await prisma.user.create({
       data: {
         email,
         displayName: body.displayName.trim(),
         passwordHash: hashPassword(body.password),
+        signupSource,
       },
     });
+
+    if (signupSource && PROMO_CODE.test(signupSource)) {
+      // Attribution must never block a signup.
+      await prisma.promoPost
+        .updateMany({ where: { code: signupSource }, data: { signups: { increment: 1 } } })
+        .catch((err) => console.error("[promo] Could not record signup:", err));
+    }
 
     await saveUserProfileForUser(user.id, createDefaultProfileInputForUser({
       name: user.displayName ?? undefined,
