@@ -1,4 +1,5 @@
 import { syncAllJobs } from "@/lib/jobs";
+import { runPromoAgent } from "@/lib/promo/agent";
 
 let started = false;
 
@@ -24,6 +25,12 @@ export function startContinuousSync() {
         );
       } catch (err) {
         console.error("[scheduler] Sync failed:", err);
+      }
+      // Drafts only — nothing is published without approval in /admin.
+      try {
+        await runPromoAgent();
+      } catch (err) {
+        console.error("[promo] Agent run failed:", err);
       }
       // 3 min pause between runs — gives Node idle time for GC to collect
       // job objects from the completed sync before the next one allocates

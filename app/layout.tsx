@@ -5,10 +5,15 @@ import { getCurrentUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 import { MarketingNav } from "@/components/MarketingNav";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { RefTracker } from "@/components/RefTracker";
+import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "Hyrd",
-  description: "Find jobs, tailor your resume, and track applications in one place.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} — Game and Software Jobs`, template: `%s | ${SITE_NAME}` },
+  description: "Find live game and software jobs, tailor your resume, and track applications in one place.",
+  openGraph: { siteName: SITE_NAME, type: "website" },
+  twitter: { card: "summary" },
 };
 
 export const viewport: Viewport = {
@@ -51,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     return (
       <html lang="en" suppressHydrationWarning>
         <body suppressHydrationWarning>
+          <RefTracker />
           <div className="marketing-shell">
             <header className="marketing-topbar">
               <div className="container marketing-topbar-card">

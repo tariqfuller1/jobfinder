@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { formatDistanceToNow } from "date-fns";
 import { CompanyFilters } from "@/components/CompanyFilters";
 import { FitScorePrompt, MatchReasons } from "@/components/MatchReasons";
@@ -7,6 +8,12 @@ import { SearchBar } from "@/components/SearchBar";
 import { getCurrentUser } from "@/lib/auth";
 import { listCompanies } from "@/lib/companies";
 import { getProfileForUserOrDefault } from "@/lib/profile";
+
+export const metadata: Metadata = {
+  title: "Game and Software Companies",
+  description: "Research game and software companies, their locations and their careers pages.",
+  alternates: { canonical: "/companies" },
+};
 
 export default async function CompaniesPage({
   searchParams,

@@ -237,6 +237,7 @@ model User {
   resetTokens    PasswordResetToken[]
   autoApplies    AutoApply[]
   autoApplySettings AutoApplySettings?
+  signupSource   String? // promo post code or referrer hostname
 }
 
 // Kept out of CandidateProfile so the resume bytes are never loaded by the
@@ -311,6 +312,25 @@ model SupportMessage {
   createdAt DateTime @default(now())
 
   @@index([read, createdAt])
+}
+
+model PromoPost {
+  id          String    @id @default(cuid())
+  code        String    @unique // ?ref= value that ties clicks and signups to this post
+  channel     String    // X | REDDIT
+  topic       String    // collection slug from lib/seo/collections.ts
+  targetPath  String
+  title       String?
+  body        String
+  status      String    @default("DRAFT") // DRAFT | POSTING | POSTED | REJECTED
+  error       String?
+  externalUrl String?
+  clicks      Int       @default(0)
+  signups     Int       @default(0)
+  createdAt   DateTime  @default(now())
+  postedAt    DateTime?
+
+  @@index([channel, status, createdAt])
 }
 
 model SyncRun {
