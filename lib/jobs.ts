@@ -293,7 +293,8 @@ export async function listJobs(filters: JobFilters, profile: UserProfile | null 
                     ],
               },
               // Exclude jobs whose location string names a non-US country
-              { NOT: { location: { contains: "India" } } },
+              // "Indiana", "Indianapolis" and "Indian Trail" contain "India" but are US places.
+              { NOT: { AND: [{ location: { contains: "India" } }, { NOT: { location: { contains: "Indian" } } }] } },
               { NOT: { location: { contains: "Germany" } } },
               { NOT: { location: { contains: "Canada" } } },
               { NOT: { location: { contains: "United Kingdom" } } },
