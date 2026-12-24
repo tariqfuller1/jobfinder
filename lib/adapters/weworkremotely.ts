@@ -1,8 +1,15 @@
 import { inferEmploymentType, inferExperienceLevel, parseTags, stripHtml } from "@/lib/normalize";
 import type { NormalizedJob } from "@/types/jobs";
 
+// The main feed only holds the newest posts across all categories, so most
+// software jobs are only found in the category feeds. Repeats are skipped below.
 const RSS_FEEDS = [
   "https://weworkremotely.com/remote-jobs.rss",
+  "https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss",
+  "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss",
+  "https://weworkremotely.com/categories/remote-front-end-programming-jobs.rss",
+  "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss",
+  "https://weworkremotely.com/categories/remote-programming-jobs.rss",
 ];
 
 function decodeEntities(str: string): string {

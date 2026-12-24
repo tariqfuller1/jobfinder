@@ -228,9 +228,12 @@ export async function suggestEmailsWithAI(
       : "No email format on file.";
 
     const completion = await groq.chat.completions.create({
-      model: "llama-3.1-8b-instant",
+      model: "openai/gpt-oss-20b",
       temperature: 0,
-      max_tokens: 256,
+      // This model reasons before answering, and that counts against max_tokens.
+      reasoning_effort: "low",
+      include_reasoning: false,
+      max_tokens: 1024,
       messages: [
         {
           role: "system",
