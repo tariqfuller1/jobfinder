@@ -62,7 +62,8 @@ export async function fetchHimalayasJobs(): Promise<NormalizedJob[]> {
           : locationRestrictions.join(", ");
 
       const seniorityStr = (job.seniority ?? []).join(" ");
-      const sourceUrl = `https://himalayas.app/jobs/${job.guid}`;
+      // The guid is normally already a full web address; only build one if it isn't.
+      const sourceUrl = /^https?:\/\//i.test(job.guid) ? job.guid : `https://himalayas.app/jobs/${job.guid}`;
 
       allJobs.push({
         externalId: job.guid,
