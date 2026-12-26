@@ -40,6 +40,8 @@ export const TECH_JOB_TITLE_KEYWORDS: string[] = [
   "game designer", "level designer", "narrative designer", "systems designer",
   "technical designer",
   "vfx artist",
+  "gameplay engineer", "network programmer", "physics programmer",
+  "unity programmer", "unreal programmer", "ui programmer",
   // Embedded / hardware
   "embedded software", "embedded engineer", "embedded developer",
   "firmware engineer", "firmware developer",
@@ -61,7 +63,10 @@ export const TECH_JOB_TITLE_KEYWORDS: string[] = [
   "c++ developer", "c++ engineer", "c++ programmer",
   "c# developer", "c# engineer",
   ".net developer", ".net engineer",
-  "react developer",
+  "react developer", "react engineer",
+  "angular developer", "vue developer", "next.js developer",
+  "ui engineer", "ui developer",
+  "api developer",
   "node developer",
   // Entry-level / junior variants
   "associate developer", "associate engineer",

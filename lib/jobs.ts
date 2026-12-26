@@ -105,6 +105,7 @@ export const DEPARTMENT_KEYWORDS: Record<string, string[]> = {
     "tools engineer", "tools programmer", "game engineer", "rendering engineer",
     "physics programmer", "network programmer", "unity developer", "unity engineer",
     "unreal developer", "unreal engineer", "game developer",
+    "gameplay engineer", "unity programmer", "unreal programmer", "ui programmer",
   ],
   game_design: [
     "game designer", "level designer", "narrative designer", "systems designer",
