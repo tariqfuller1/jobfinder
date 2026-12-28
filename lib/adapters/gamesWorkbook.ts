@@ -214,8 +214,9 @@ export async function fetchGamesWorkbookJobs(apiUrl = process.env.GAMES_WORKBOOK
       }
 
       if (!response.ok) {
-        console.warn(`[games-workbook] HTTP ${response.status} ${response.statusText} — skipping source`);
-        return [];
+        // Stop here: retrying won't fix a refusal such as 403 or 404.
+        lastErr = `${response.status} ${response.statusText}`;
+        break;
       }
 
       data = await response.json();
@@ -228,8 +229,9 @@ export async function fetchGamesWorkbookJobs(apiUrl = process.env.GAMES_WORKBOOK
   }
 
   if (data === undefined) {
-    console.warn(`[games-workbook] all retries failed (${lastErr}) — returning 0 jobs`);
-    return [];
+    // Report the source as failed, rather than as a successful sync that
+    // happened to find nothing.
+    throw new Error(`Games workbook fetch failed: ${lastErr}`);
   }
 
   // Fast path: API returns a flat array with known shape (jobLink field present)

@@ -40,6 +40,16 @@ export const TECH_JOB_TITLE_KEYWORDS: string[] = [
   "game designer", "level designer", "narrative designer", "systems designer",
   "technical designer",
   "vfx artist",
+  "gameplay engineer", "network programmer", "physics programmer",
+  "unity programmer", "unreal programmer", "ui programmer",
+  // Studios often title jobs "<level or specialty> Programmer". Listed one by one,
+  // because a plain "programmer" would also let in CNC machinist jobs.
+  "junior programmer", "jr. programmer", "mid-level programmer", "senior programmer",
+  "sr. programmer", "lead programmer", "generalist programmer",
+  "ai programmer", "animation programmer", "audio programmer", "sound programmer",
+  "rendering programmer", "client programmer", "server programmer",
+  "server-side programmer", "backend programmer", "online programmer",
+  "multiplayer programmer",
   // Embedded / hardware
   "embedded software", "embedded engineer", "embedded developer",
   "firmware engineer", "firmware developer",
@@ -61,7 +71,10 @@ export const TECH_JOB_TITLE_KEYWORDS: string[] = [
   "c++ developer", "c++ engineer", "c++ programmer",
   "c# developer", "c# engineer",
   ".net developer", ".net engineer",
-  "react developer",
+  "react developer", "react engineer",
+  "angular developer", "vue developer", "next.js developer",
+  "ui engineer", "ui developer",
+  "api developer",
   "node developer",
   // Entry-level / junior variants
   "associate developer", "associate engineer",

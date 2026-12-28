@@ -40,6 +40,7 @@ function parseTitle(raw: string): { company: string; jobTitle: string } {
 export async function fetchWeWorkRemotelyJobs(): Promise<NormalizedJob[]> {
   const seenIds = new Set<string>();
   const allJobs: NormalizedJob[] = [];
+  const failures: string[] = [];
 
   for (const feedUrl of RSS_FEEDS) {
     try {
@@ -50,7 +51,10 @@ export async function fetchWeWorkRemotelyJobs(): Promise<NormalizedJob[]> {
         },
         cache: "no-store",
       });
-      if (!response.ok) continue;
+      if (!response.ok) {
+        failures.push(`${response.status} ${feedUrl}`);
+        continue;
+      }
 
       const xml = await response.text();
       const itemMatches = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
@@ -90,9 +94,16 @@ export async function fetchWeWorkRemotelyJobs(): Promise<NormalizedJob[]> {
           tags: parseTags(region ?? "remote", "remote"),
         } satisfies NormalizedJob);
       }
-    } catch {
+    } catch (error) {
       // If one feed fails, continue with the others
+      failures.push(`${error instanceof Error ? error.message : "error"} ${feedUrl}`);
     }
+  }
+
+  // Report the source as failed when no feed could be read, rather than as a
+  // successful sync that happened to find nothing.
+  if (failures.length === RSS_FEEDS.length) {
+    throw new Error(`We Work Remotely fetch failed: ${failures[0]}`);
   }
 
   return allJobs;
