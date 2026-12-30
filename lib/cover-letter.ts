@@ -1,3 +1,4 @@
+import { mentions } from "@/lib/keywords";
 import type { UserProfile } from "@/lib/profile";
 
 function sentenceCase(value: string) {
@@ -14,8 +15,7 @@ function normalizeBlob(parts: Array<string | null | undefined | string[]>) {
 }
 
 function includesAny(text: string, values: string[]) {
-  const lower = text.toLowerCase();
-  return values.filter((value) => lower.includes(value.toLowerCase()));
+  return values.filter((value) => mentions(text, value));
 }
 
 function unique(values: string[]) {

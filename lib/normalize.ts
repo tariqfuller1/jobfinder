@@ -1,18 +1,32 @@
 import { type NormalizedEmploymentType, type NormalizedExperienceLevel, type NormalizedWorkplaceType } from "@/types/jobs";
 
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: " ", amp: "&", quot: '"', apos: "'", mdash: "—", ndash: "–", hellip: "…", bull: "•", middot: "·",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", trade: "™", reg: "®", copy: "©", euro: "€", pound: "£",
+  auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß", eacute: "é",
+};
+
+// Turns "&mdash;" and "&#8217;" into the characters they stand for. Codes it
+// doesn't know are left as they are.
+function decodeTextEntities(text: string) {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
+    if (code[0] !== "#") return Object.hasOwn(NAMED_ENTITIES, code) ? NAMED_ENTITIES[code] : match;
+    const point = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+    return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : match;
+  });
+}
+
 export function stripHtml(html: string | null | undefined): string | null {
   if (!html) return null;
-  const text = html
+  // Some feeds (Greenhouse) send HTML that is itself escaped, so "&amp;" is
+  // decoded first to reveal the codes and tags underneath it.
+  const unescaped = html
     .replace(/<[^>]+>/g, " ")   // strip literal tags
-    .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/<[^>]+>/g, " ")   // strip tags revealed by entity-decoding
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/<[^>]+>/g, " ");  // strip tags revealed by entity-decoding
+  const text = decodeTextEntities(unescaped).replace(/\s+/g, " ").trim();
   return text || null;
 }
 

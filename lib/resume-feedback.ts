@@ -1,3 +1,4 @@
+import { mentions } from "@/lib/keywords";
 import type { ExperienceLevel, WorkplaceType } from "@prisma/client";
 import { defaultUserProfile, type UserProfile } from "@/lib/profile";
 
@@ -14,8 +15,7 @@ function unique(values: string[]) {
 }
 
 function includesAny(text: string, values: string[]) {
-  const lower = text.toLowerCase();
-  return values.filter((value) => lower.includes(value.toLowerCase()));
+  return values.filter((value) => mentions(text, value));
 }
 
 const KEYWORD_CATALOG = [
@@ -58,11 +58,12 @@ const KEYWORD_CATALOG = [
 ];
 
 function detectRoleFamily(text: string) {
-  if (/gameplay|unity|unreal|engine|graphics|player/.test(text)) return "gameplay" as const;
-  if (/frontend|react|ui\b|ux\b|web/.test(text)) return "frontend" as const;
-  if (/backend|api|cloud|platform|node|sql/.test(text)) return "backend" as const;
-  if (/full stack/.test(text)) return "fullstack" as const;
-  if (/tools|pipeline|internal/.test(text)) return "tools" as const;
+  const has = (...words: string[]) => words.some((word) => mentions(text, word));
+  if (has("gameplay", "unity", "unreal", "engine", "graphics", "player")) return "gameplay" as const;
+  if (has("frontend", "react", "ui", "ux", "web")) return "frontend" as const;
+  if (has("backend", "api", "cloud", "platform", "node", "sql")) return "backend" as const;
+  if (has("full stack")) return "fullstack" as const;
+  if (has("tools", "pipeline", "internal")) return "tools" as const;
   return "general" as const;
 }
 
@@ -176,8 +177,9 @@ export function buildResumeFeedback(
     locationLine,
   ];
 
-  const summaryLead = matchedStrengths.length
-    ? `Early-career ${matchedTitles[0] ?? "engineer"} with hands-on experience in ${matchedStrengths.slice(0, 3).join(", ")}`
+  // Only skills go after "experience in" — a job title there reads as broken English.
+  const summaryLead = matchedSkills.length
+    ? `Early-career ${matchedTitles[0] ?? "engineer"} with hands-on experience in ${matchedSkills.slice(0, 3).join(", ")}`
     : `Early-career engineer with hands-on experience building polished software and interactive systems`;
 
   const summaryTailByFamily: Record<string, string> = {
