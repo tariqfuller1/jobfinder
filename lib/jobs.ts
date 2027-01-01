@@ -24,6 +24,11 @@ import { defaultUserProfile, type UserProfile } from "@/lib/profile";
 import { scoreJobFit } from "@/lib/recommendations";
 import type { NormalizedJob } from "@/types/jobs";
 
+// Remotive asks for at most 4 requests a day and blocks heavier callers. The
+// scheduler syncs every few minutes, so skip Remotive until 6 hours have passed.
+const REMOTIVE_MIN_INTERVAL_MS = 6 * 60 * 60 * 1000;
+let lastRemotiveFetchAt = 0;
+
 const US_STATE_ABBRS = [
   "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA",
   "KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ",
@@ -779,8 +784,15 @@ export async function syncAllJobs(
   recruiteeCompanies.forEach((company) => {
     sourceDefs.push({ source: `recruitee:${company}`, fetcher: withProperName("RECRUITEE", company, () => maybeFilter(() => fetchRecruiteeJobs(company))) });
   });
-  if (useRemotive) {
-    sourceDefs.push({ source: "remotive", fetcher: () => maybeFilter(() => fetchRemotiveJobs()) });
+  if (useRemotive && Date.now() - lastRemotiveFetchAt >= REMOTIVE_MIN_INTERVAL_MS) {
+    sourceDefs.push({
+      source: "remotive",
+      fetcher: () => {
+        // Count failed attempts too, so a blocked request isn't retried every cycle.
+        lastRemotiveFetchAt = Date.now();
+        return maybeFilter(() => fetchRemotiveJobs());
+      },
+    });
   }
   if (useArbeitnow) {
     sourceDefs.push({ source: "arbeitnow", fetcher: () => maybeFilter(() => fetchArbeitnowJobs()) });
